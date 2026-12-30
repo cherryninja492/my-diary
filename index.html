@@ -30,12 +30,15 @@ function open(){
  only('');clearTimeout(timer);frame=document.createElement('iframe');frame.title='Diary';frame.src=link;$('view').replaceChildren(frame);
  timer=setTimeout(()=>{$('direct').href=link;only('stuck')},20000);          // the diary says hello when it opens; Google's sign-in page can't
 }
-addEventListener('message',e=>{if(e.data==='my-diary-ready'&&/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin)){clearTimeout(timer);only('')}});
+addEventListener('message',e=>{if(e.data==='my-diary-ready'&&/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin)){clearTimeout(timer);only('');page=e;news()}});
+// my-diary/?open#news opens on the news, also when the app is already open
+let page=null;function news(){if(page&&location.hash==='#news'){page.source.postMessage('my-diary-news',page.origin);history.replaceState(null,'',location.pathname+location.search)}}
+addEventListener('hashchange',news);
 $('form').onsubmit=e=>{e.preventDefault();const v=$('link').value.trim().split(/[?#]/)[0];
  if(!GOOD.test(v))return $('err').textContent=/\/dev$/.test(v)?'That’s the test link. Use the one that ends in /exec.':'That doesn’t look right. It starts with https://script.google.com and ends in /exec.';
  link=v;try{localStorage.setItem(KEY,v)}catch{}$('err').textContent='';open()};
 $('again').onclick=open;$('change').onclick=()=>{$('link').value=link;only('setup')};
 // Until it's connected, the home screen icon still goes to the diary in Claude.
-if(GOOD.test(link))open();else if(location.search==='?open')location.replace('https://claude.ai/artifact/9tQJsKncCKAsdT47g84man');else only('setup');
+if(GOOD.test(link))open();else if(location.search==='?open')location.replace('https://claude.ai/artifact/9tQJsKncCKAsdT47g84man'+(location.hash==='#news'?'#news':''));else only('setup');
 }
 </script></body></html>
